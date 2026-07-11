@@ -244,6 +244,7 @@
 
   .result-badge.fake { background: var(--destructive-soft); color: var(--destructive); }
   .result-badge.real { background: var(--green-soft); color: var(--green); }
+  .result-badge.uncertain { background: #fef3e2; color: #b8720a; }
 
   .result-badge svg { width: 16px; height: 16px; }
 
@@ -286,6 +287,8 @@
   .result-card.real .confidence-fill { background: var(--green); }
   .result-card.fake .confidence-label strong { color: var(--destructive); }
   .result-card.real .confidence-label strong { color: var(--green); }
+  .result-card.uncertain .confidence-fill { background: #b8720a; }
+  .result-card.uncertain .confidence-label strong { color: #b8720a; }
 
   .result-disclaimer {
     margin-top: 16px;
@@ -674,7 +677,8 @@
 <script>
   const ICONS = {
     fake: '<path d="m12 8 4 4-4 4-4-4 4-4z"/><circle cx="12" cy="12" r="10"/>',
-    real: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'
+    real: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+    uncertain: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'
   };
 
   function useExample(card) {
@@ -706,16 +710,24 @@
       const data = await res.json();
       if (data.error) { alert(data.error); return; }
 
-      const isFake = data.result === 'FAKE';
-      resultCard.className = 'result-card ' + (isFake ? 'fake' : 'real');
+      let stateClass, label;
+      if (data.result === 'FAKE') {
+        stateClass = 'fake'; label = 'Likely Fake';
+      } else if (data.result === 'UNCERTAIN') {
+        stateClass = 'uncertain'; label = 'Uncertain';
+      } else {
+        stateClass = 'real'; label = 'Likely Real';
+      }
+
+      resultCard.className = 'result-card ' + stateClass;
 
       document.getElementById('resultHeadline').textContent =
         text.length > 140 ? text.slice(0, 140) + '…' : text;
 
       const badge = document.getElementById('resultBadge');
-      badge.className = 'result-badge ' + (isFake ? 'fake' : 'real');
-      document.getElementById('resultIcon').innerHTML = isFake ? ICONS.fake : ICONS.real;
-      document.getElementById('resultLabel').textContent = isFake ? 'Likely Fake' : 'Likely Real';
+      badge.className = 'result-badge ' + stateClass;
+      document.getElementById('resultIcon').innerHTML = ICONS[stateClass];
+      document.getElementById('resultLabel').textContent = label;
 
       document.getElementById('confidenceValue').textContent = data.confidence + '%';
       document.getElementById('confidenceFill').style.width = data.confidence + '%';
