@@ -1,0 +1,7 @@
+﻿Fake.csv
+True.csv
+supplement_real.csv
+supplement_fake.csv
+__pycache__/
+*.pyc
+predictions.log
