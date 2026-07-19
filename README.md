@@ -1,6 +1,6 @@
 # 🔍 Fake News Detection System
 
-A machine learning web application that classifies news articles as **Real** or **Fake** using Natural Language Processing (NLP) and a trained classifier — built with Python, Flask, and Scikit-learn.
+A machine learning website that classifies **Real** or **Fake** using Natural Language Processing (NLP) and a trained classifier — built with Python, Flask, and Scikit-learn.
 
 ---
 
